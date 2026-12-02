@@ -1142,6 +1142,18 @@
   text-align: left;
 }
 
+.chat-notif__test {
+  align-self: flex-start;
+  margin: -4px 0 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11px;
+  text-decoration: underline;
+}
+
 .chat-notif--ask {
   width: 100%;
   border-color: var(--accent-cyan-dim);

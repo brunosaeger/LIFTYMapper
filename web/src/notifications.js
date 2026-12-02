@@ -25,13 +25,37 @@ export async function requestNotificationPermission() {
 }
 
 // `tag` igual substitui a anterior em vez de empilhar (renotify = vibra/toca de novo).
+// Devolve null se mostrou, ou o motivo (texto) se não deu — o diagnóstico do
+// chat mostra isso na tela.
 export async function notify(title, body, tag = 'lifty-chat') {
-  if (notificationState() !== 'granted') return false;
+  const state = notificationState();
+  if (state !== 'granted') return 'permissão: ' + state;
   try {
-    const reg = await navigator.serviceWorker.ready;
+    const reg = await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('service worker não ficou pronto em 5 s')), 5000)),
+    ]);
     await reg.showNotification(title, { body, tag, renotify: true, icon: '/icon-192.png', badge: '/favicon.png' });
-    return true;
-  } catch {
-    return false;
+    return null;
+  } catch (err) {
+    return (err && err.message) || String(err);
   }
+}
+
+// Estado de cada peça, pro botão de diagnóstico do chat.
+export async function notificationDiagnosis() {
+  const out = {
+    seguro: typeof window !== 'undefined' && window.isSecureContext,
+    permissao: notificationState(),
+    serviceWorker: 'serviceWorker' in navigator ? 'sem registro' : 'não existe',
+  };
+  if ('serviceWorker' in navigator) {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration('/');
+      if (reg) out.serviceWorker = reg.active ? 'ativo' : reg.installing ? 'instalando' : reg.waiting ? 'esperando' : 'registrado';
+    } catch (err) {
+      out.serviceWorker = 'erro: ' + err.message;
+    }
+  }
+  return out;
 }

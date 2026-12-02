@@ -43,6 +43,12 @@ trava de menu).
     o Android congela o Chrome e a notificação atrasa/não vem. Pra isso de
     verdade: app ntfy ou app próprio (não feitos).
   - O `sw.js` não tem handler de `fetch` (não cacheia nada do site).
+  - **Diagnóstico**: link "Testar notificação" no chat mostra "Seguro / Permissão /
+    Service worker" e dispara uma notificação de teste em 5 s (aparece mesmo
+    com o site na frente); se falhar, mostra o ERRO exato do Chrome
+    (`notify` devolve o motivo em vez de engolir).
+  - A flag do Chrome **precisa do endereço** na caixa de texto: só "Enabled"
+    sem endereço não vale (2026-12-02, todos os tablets corrigidos).
   - Teste: o Edge headless ignora a concessão de permissão — o teste simula
     `Notification.permission`; a notificação real só se vê no tablet/Chrome.
 - Balões: os de quem está logado ficam à direita, PREENCHIDOS com a cor da

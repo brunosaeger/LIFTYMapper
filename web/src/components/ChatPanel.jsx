@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PalletBoxIcon, RaisedHandIcon } from './RequestIcons';
-import { notificationState, requestNotificationPermission } from '../notifications';
+import { notificationDiagnosis, notificationState, notify, requestNotificationPermission } from '../notifications';
 import woodTexture from '../assets/pallet-wood.png';
 import blueTexture from '../assets/pallet-blue.png';
 
@@ -27,6 +27,19 @@ export default function ChatPanel({
   const [replyTo, setReplyTo] = useState(null); // mensagem sendo respondida
   const [flashId, setFlashId] = useState(null); // original destacada ao tocar na citação
   const [notifState, setNotifState] = useState(notificationState);
+  const [notifTest, setNotifTest] = useState(null); // texto do diagnóstico
+
+  // Diagnóstico: mostra cada peça e dispara uma notificação de teste em 5 s
+  // (aparece mesmo com o site na frente — chama a notificação direto).
+  async function testNotification() {
+    const d = await notificationDiagnosis();
+    const base = 'Seguro: ' + (d.seguro ? 'sim' : 'NÃO') + ' · Permissão: ' + d.permissao + ' · Service worker: ' + d.serviceWorker;
+    setNotifTest(base + ' — enviando o teste em 5 s…');
+    setTimeout(async () => {
+      const error = await notify('LIFTY · teste', 'Se você está vendo isto, as notificações funcionam neste tablet.', 'lifty-teste');
+      setNotifTest(base + (error ? ' — ERRO: ' + error : ' — teste enviado: deve aparecer na barra do Android.'));
+    }, 5000);
+  }
   const listRef = useRef(null);
   const inputRef = useRef(null);
   const press = useRef(null); // { timer, x, y, fired }
@@ -124,6 +137,8 @@ export default function ChatPanel({
       {notifState === 'unsupported' && (
         <p className="chat-notif">Sem notificações neste navegador: falta ativar "Insecure origins treated as secure" em chrome://flags com o endereço do LIFTY.</p>
       )}
+      <button type="button" className="chat-notif__test" onClick={testNotification}>Testar notificação</button>
+      {notifTest && <p className="chat-notif">{notifTest}</p>}
       <ul className="chat-panel__list" ref={listRef}>
         {messages.length === 0 && <li className="points-panel__empty">Nenhuma mensagem nas últimas 12 horas.</li>}
         {messages.map((m, i) => {
