@@ -27,6 +27,24 @@ trava de menu).
   qualquer menu, com o chat aberto ou não. `useChat` guarda o maior id visto
   (`seenIdRef`): o 1º carregamento não toca, a própria mensagem não toca, e
   chat limpo no servidor (ids recomeçam) só reajusta, sem tocar.
+- **Notificação na barra do Android** (2026-12-02, `web/src/notifications.js`
+  + `web/public/sw.js`): mensagem nova de outro com o site ESCONDIDO (outro
+  app na frente, tela apagada) → `registration.showNotification` "LIFTY ·
+  {usuário}" + texto (`tag` única, `renotify`); com o site na frente, só o
+  som. Tocar na notificação foca o site e abre o chat (SW → `postMessage
+  {type:'open-chat'}` → MainApp).
+  - Exige contexto seguro: nos tablets, flag do Chrome "Insecure origins
+    treated as secure" com `http://192.168.5.252:8000` (já ativada em todos
+    em 2026-12-02). Sem ela: faixa no chat explicando; no Android
+    `new Notification()` não existe — só via service worker.
+  - Permissão: pedida no 1º toque no app; faixa "Ativar notificações" no chat
+    enquanto não respondida; "bloqueadas" explica onde liberar.
+  - Limite: é a página que sonda o chat — com o tablet bloqueado muito tempo
+    o Android congela o Chrome e a notificação atrasa/não vem. Pra isso de
+    verdade: app ntfy ou app próprio (não feitos).
+  - O `sw.js` não tem handler de `fetch` (não cacheia nada do site).
+  - Teste: o Edge headless ignora a concessão de permissão — o teste simula
+    `Notification.permission`; a notificação real só se vê no tablet/Chrome.
 - Balões: os de quem está logado ficam à direita, PREENCHIDOS com a cor da
   borda (`--accent-cyan-dim`, nos dois temas); os dos outros, à esquerda, só
   com borda.

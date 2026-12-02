@@ -30,6 +30,8 @@ Contextos de funcionalidade: [mapa](../docs/context/mapa.md),
   - `useChat.js` — chat + marcas de solicitação (poll 4 s).
 - `api/lifty.js` (proxy: `fetchErrorRecords`, calibração, route-log),
   `api/auth.js`, `api/chat.js`.
+- `notifications.js` + `public/sw.js` — notificação na barra do Android
+  (service worker SEM cache de propósito; ver chat-solicitacoes.md).
 - `theme.js` (`COLORS` mutável + `applyTheme`; Konva não lê CSS),
   `robotMap.js`, `sounds.js`, `utils.js` (`generateId`).
 - CSS: `App.css` (componentes) e `index.css` (tokens, temas).

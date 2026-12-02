@@ -1129,6 +1129,26 @@
   color: var(--panel-base);
 }
 
+/* Faixa de notificações do chat (ver notifications.js). */
+.chat-notif {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-line);
+  background: var(--panel-base);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+}
+
+.chat-notif--ask {
+  width: 100%;
+  border-color: var(--accent-cyan-dim);
+  color: var(--accent-cyan);
+  font-weight: 700;
+}
+
 /* --- Solicitação de pallets (2026-11-26) --------------------------------- */
 .chat-panel__request-btn {
   color: #e0b100;

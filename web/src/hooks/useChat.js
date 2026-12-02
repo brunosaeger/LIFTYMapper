@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cancelPalletRequest, fetchChat, markChatRead, sendChatMessage, sendPalletRequest } from '../api/chat';
 import { playOnce, SOUND_CHAT_MESSAGE } from '../sounds';
+import { notify } from '../notifications';
+
+// Texto da notificação na barra do Android pra uma mensagem.
+function notificationText(msg) {
+  if (msg.kind === 'palletRequest') {
+    const n = (msg.positions || []).length;
+    return 'Solicitação de pallets (' + n + (n === 1 ? ' posição' : ' posições') + ')' + (msg.text ? ': ' + msg.text : '');
+  }
+  return msg.text || '';
+}
 
 const POLL_MS = 4000; // mesmo ritmo do /api/live-state
 const NO_REQUESTS = {};
@@ -26,8 +36,19 @@ export function useChat(username, open) {
     const maxId = list.reduce((m, msg) => Math.max(m, msg.id), 0);
     if (seenIdRef.current !== null && maxId < seenIdRef.current) {
       seenIdRef.current = maxId; // chat limpo no servidor: os ids recomeçaram
-    } else if (seenIdRef.current !== null && list.some((msg) => msg.id > seenIdRef.current && msg.user !== username)) {
-      playOnce(SOUND_CHAT_MESSAGE);
+    } else if (seenIdRef.current !== null) {
+      const fresh = list.filter((msg) => msg.id > seenIdRef.current && msg.user !== username);
+      if (fresh.length) {
+        // Site na frente: só o som. Escondido (outro app, tela apagada): a
+        // notificação na barra do Android, que tem o som do próprio sistema.
+        if (document.visibilityState === 'visible') {
+          playOnce(SOUND_CHAT_MESSAGE);
+        } else {
+          const last = fresh[fresh.length - 1];
+          const more = fresh.length > 1 ? ' (+' + (fresh.length - 1) + ')' : '';
+          notify('LIFTY · ' + last.user + more, notificationText(last));
+        }
+      }
     }
     seenIdRef.current = Math.max(seenIdRef.current ?? 0, maxId);
     setMessages(data.messages || []);

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PalletBoxIcon, RaisedHandIcon } from './RequestIcons';
+import { notificationState, requestNotificationPermission } from '../notifications';
 import woodTexture from '../assets/pallet-wood.png';
 import blueTexture from '../assets/pallet-blue.png';
 
@@ -25,6 +26,7 @@ export default function ChatPanel({
   const [sending, setSending] = useState(false);
   const [replyTo, setReplyTo] = useState(null); // mensagem sendo respondida
   const [flashId, setFlashId] = useState(null); // original destacada ao tocar na citação
+  const [notifState, setNotifState] = useState(notificationState);
   const listRef = useRef(null);
   const inputRef = useRef(null);
   const press = useRef(null); // { timer, x, y, fired }
@@ -107,6 +109,21 @@ export default function ChatPanel({
     <div className="chat-panel">
       <h2 className="points-panel__title">Chat</h2>
       <p className="chat-panel__note">As mensagens somem sozinhas 12 horas depois de enviadas. Segure uma mensagem pra responder.</p>
+      {notifState === 'default' && (
+        <button
+          type="button"
+          className="chat-notif chat-notif--ask"
+          onClick={async () => setNotifState(await requestNotificationPermission())}
+        >
+          🔔 Ativar notificações neste tablet
+        </button>
+      )}
+      {notifState === 'denied' && (
+        <p className="chat-notif">Notificações bloqueadas neste tablet: libere em Chrome → ⋮ → Configurações → Configurações do site → Notificações.</p>
+      )}
+      {notifState === 'unsupported' && (
+        <p className="chat-notif">Sem notificações neste navegador: falta ativar "Insecure origins treated as secure" em chrome://flags com o endereço do LIFTY.</p>
+      )}
       <ul className="chat-panel__list" ref={listRef}>
         {messages.length === 0 && <li className="points-panel__empty">Nenhuma mensagem nas últimas 12 horas.</li>}
         {messages.map((m, i) => {

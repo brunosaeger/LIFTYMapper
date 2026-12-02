@@ -84,10 +84,9 @@ da última execução.
    <commit>:robot-bridge/lifty_turn_check_bridge.py | sha256sum`; a cópia do
    Windows pode ter CRLF e dar outro hash).
 
-Última publicada: **v1.4** (2026-11-27, commit `babe378`; o botão ⟳ existe
-desde a v1.3). Se a VM ainda roda o build de 2026-11-06, a infra precisa
-instalar uma vez pelo `instalar.ps1` do pacote (o build antigo não tem
-`atualizar.ps1` nem o botão); o bridge do robô está sem as
+Última publicada: **v1.4** (2026-11-27, commit `babe378`), **instalada na VM**
+(confirmado pelo usuário em 2026-12-02) — dali em diante, atualizar = publicar
+uma tag nova e apertar o ⟳ no site; o bridge do robô está sem as
 mudanças do v1.1 (`980d643`: sinal `blocked`, câmera) até o passo 4.
 
 ## Regras de deploy

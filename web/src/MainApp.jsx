@@ -23,6 +23,7 @@ import { useLiveState } from './hooks/useLiveState';
 import { useChat } from './hooks/useChat';
 import ChatPanel from './components/ChatPanel';
 import PalletRequestPanel from './components/PalletRequestPanel';
+import { notificationState, requestNotificationPermission } from './notifications';
 import { useToast } from './hooks/useToast';
 import { saveTheme, saveFullscreen } from './api/auth';
 import { applyTheme } from './theme';
@@ -208,6 +209,19 @@ export default function MainApp({ user, onLogout }) {
       document.removeEventListener('click', tryEnter, true);
     };
   }, [wantsFullscreen, isFullscreen]);
+
+  // Notificações na barra do Android (ver notifications.js): o navegador só
+  // deixa PEDIR a permissão dentro de um toque — aproveita o 1º toque no app,
+  // igual à tela cheia acima. Só pergunta enquanto nunca foi respondido.
+  useEffect(() => {
+    if (notificationState() !== 'default') return undefined;
+    function ask() {
+      document.removeEventListener('pointerup', ask, true);
+      requestNotificationPermission();
+    }
+    document.addEventListener('pointerup', ask, true);
+    return () => document.removeEventListener('pointerup', ask, true);
+  }, []);
 
   // Botão no Toolbar: ESTE clique já É o gesto do usuário, então pode
   // chamar request/exitFullscreen direto, sem esperar o próximo toque.
@@ -641,6 +655,17 @@ export default function MainApp({ user, onLogout }) {
     setMode('chat');
     resetSelection({ keepRoute: true });
   }
+
+  // Tocou na notificação da barra do Android (public/sw.js): abre o chat. Pela
+  // ref pra sempre usar o handler do render atual (trava da solicitação etc.).
+  const openChatRef = useRef(handleToggleChatMode);
+  openChatRef.current = handleToggleChatMode;
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return undefined;
+    const onMessage = (e) => { if (e.data && e.data.type === 'open-chat') openChatRef.current(); };
+    navigator.serviceWorker.addEventListener('message', onMessage);
+    return () => navigator.serviceWorker.removeEventListener('message', onMessage);
+  }, []);
 
   // --- Solicitação de pallets (ver PalletRequestPanel / server.py) ----------
   function clearRequestDraft() {

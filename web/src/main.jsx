@@ -2,6 +2,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import { registerServiceWorker } from './notifications.js'
+
+// Notificações na barra do Android (só com contexto seguro — ver notifications.js).
+registerServiceWorker()
 
 // App de tablet: segurar o dedo (arrastar tarefa, marcar ponto no mapa...)
 // não pode abrir o menu do Chrome (baixar, imprimir, modo de leitura...).
